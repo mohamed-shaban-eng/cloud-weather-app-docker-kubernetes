@@ -1,37 +1,26 @@
-name: Build and Push Docker Images
-
 on:
   push:
     branches:
       - main
 
 jobs:
-  build-and-push:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+      - name: "docker login"
+        run: docker login --username ${{ secrets.DOCKERHUB_USERNAME }} --password ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: "building backend image"
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/weather-backend ./backend
 
-      - name: Build and push Backend image
-        uses: docker/build-push-action@v7
-        with:
-          context: ./backend
-          push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/weather-backend:latest
+      - name: "push backend to dockerhub"
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/weather-backend
 
-      - name: Build and push Frontend image
-        uses: docker/build-push-action@v7
-        with:
-          context: ./frontend
-          push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/weather-frontend:latest
+      - name: "building frontend image"
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/weather-frontend ./frontend
+
+      - name: "push frontend to dockerhub"
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/weather-frontend
