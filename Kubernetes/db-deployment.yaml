@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-db-deployment
+spec:
+  selector:
+    matchLabels:
+      app: weather-db
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: weather-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - name: POSTGRES_DB
+              value: "weather_db"
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: POSTGRES_PASSWORD
+              value: "postgres"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+spec:
+  selector:
+    app: weather-db
+  ports:
+    - port: 5432
+      targetPort: 5432
